@@ -15,6 +15,7 @@ interface Filters {
   priority: TicketPriority | '';
   assignee: string;
   requester: string;
+  type: string; // Work item type filter
 }
 
 const viewTitles: Record<string, string> = {
@@ -50,6 +51,7 @@ function TicketsPageContent() {
     priority: '',
     assignee: '',
     requester: '',
+    type: '',
   });
 
   useEffect(() => {
@@ -137,6 +139,7 @@ function TicketsPageContent() {
   const filterOptions = useMemo(() => {
     const assignees = new Set<string>();
     const requesters = new Set<string>();
+    const types = new Set<string>();
 
     tickets.forEach((ticket) => {
       if (ticket.assignee?.displayName) {
@@ -145,11 +148,15 @@ function TicketsPageContent() {
       if (ticket.requester?.displayName) {
         requesters.add(ticket.requester.displayName);
       }
+      if (ticket.workItemType) {
+        types.add(ticket.workItemType);
+      }
     });
 
     return {
       assignees: Array.from(assignees).sort(),
       requesters: Array.from(requesters).sort(),
+      types: Array.from(types).sort(),
     };
   }, [tickets]);
 
@@ -165,7 +172,7 @@ function TicketsPageContent() {
   }, [tickets, filters]);
 
   const clearFilters = () => {
-    setFilters({ status: '', priority: '', assignee: '', requester: '' });
+    setFilters({ status: '', priority: '', assignee: '', requester: '', type: '' });
   };
 
   // Update URL when display mode changes to preserve view on navigation
